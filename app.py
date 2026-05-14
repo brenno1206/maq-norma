@@ -3,7 +3,7 @@ def add(reg):
     return reg + 1
 
 def sub(reg):
-    return reg - 1
+    return reg -1 if reg > 0 else reg
 
 def zero(reg):
     return reg == 0
