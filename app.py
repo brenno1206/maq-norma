@@ -8,7 +8,7 @@ def sub(reg):
 def zero(reg):
     return reg == 0
 
-# FALTA PRINTAR CADA INSTRUCAO + REGISTRADORES A B C D (acho)
+# FALTA PRINTAR A CADA INSTRUCAO + REGISTRADORES A B C D (acho)
 def realizar_operacao(macro, a, b=0):
     registradores = {
         "A": a,
@@ -42,7 +42,7 @@ def limpar_tela():
     os.system('cls' if os.name == 'nt' else 'clear')
 
 def menu(macros):
-    # Dicionário organizando as opções de macros:nome, Descrição, qtd_parametros
+    # Dicionário organizando as opções de macros: nome, descrição, qtd_parametros
     operacoes = {
         "1":  ("SOMA", "A := A + B", 2),
         "2":  ("MULTIPLICAÇÃO", "A := A * B", 2),
@@ -51,7 +51,7 @@ def menu(macros):
         "5":  ("DIV. INTEIRA É ZERO", "A // B == 0", 2),
         "6":  ("NÚMERO PRIMO", "A é primo", 1),
         "7":  ("POTÊNCIA", "C := A^B", 2),
-        "8":  ("FIBONACCI", "A := fib(n)", 1),
+        "8":  ("FIBONACCI", "A := fib(A)", 1),
         "9":  ("DIV. COM RESTO", "C := A//B, D := A%B", 2),
         "10": ("MDC", "C := mdc(A, B)", 2),
         "11": ("COEF. BINOMIAL", "C := binomial(A, B)", 2),
@@ -62,7 +62,7 @@ def menu(macros):
         limpar_tela()
         # Imprimindo Menu Formatado
         print("╔══════════════════════════════════════════════════════╗")
-        print("║                  MÁQUINA NORMA                       ║")
+        print("║                    MÁQUINA NORMA                     ║")
         print("╠══════════════════════════════════════════════════════╣")
         print("║ OPERAÇÕES DISPONÍVEIS:                               ║")
         print("║                                                      ║")
@@ -92,10 +92,10 @@ def menu(macros):
         print(f"\n--- {nome_op} - {desc_op} ---")
         
         try:
-            a = int(input("Digite o valor de A: "))
+            a = int(input("> Digite o valor de A: "))
             b = 0
             if qtd_params == 2:
-                b = int(input("Digite o valor de B: "))
+                b = int(input("> Digite o valor de B: "))
             
             if a < 0 or (qtd_params == 2 and b < 0):
                 input("\nOs valores devem ser não negativos. Pressione Enter para voltar...")
@@ -127,6 +127,11 @@ def run():
                 macrotemp = []
                 for line in arq:
                     print(f"Processando linha: {line.strip()}")
+                    # AO INVÉS DE ADICIONAR A LINHA COMO UMA ARRAY
+                    # FAZER ELA COMO DICIONARIO
+                    # {"linha": 1, "instrucao": "ADD", "registrador": "A", "proximo": 2}
+                    # {"linha": 2, "instrucao": "ZER", "registrador": "B", "proximo": 4, "proximo_falso": 3}
+                    # FAZER CLASSE ?
                     macrotemp.append(line.split())
                 print(f"Macro {i} carregada: {macrotemp}")
                 macros.append(macrotemp)
