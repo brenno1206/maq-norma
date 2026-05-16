@@ -1,48 +1,80 @@
 import os
-def add(reg):
-    return reg + 1
 
-def sub(reg):
-    return reg -1 if reg > 0 else reg
-
-def zero(reg):
-    return reg == 0
-
-# FALTA PRINTAR A CADA INSTRUCAO + REGISTRADORES A B C D (acho)
-def realizar_operacao(macro, a, b=0):
-    registradores = {
-        "A": a,
-        "B": b,
-        "C": 0,
-        "D": 0,
-        "E": 0,
-        "F": 0,
-        "G": 0,
-        "H": 0
-    }
-    linha_atual = 1
-    while linha_atual != 0:
-        instrucao = macro[linha_atual - 1]
-        reg = instrucao[2]
-        if instrucao[1] == "ADD":
-            registradores[reg] = add(registradores[reg])
-            linha_atual = int(instrucao[3])
-        elif instrucao[1] == "SUB":
-            registradores[reg] = sub(registradores[reg])
-            linha_atual = int(instrucao[3])
-        elif instrucao[1] == "ZER":
-            if zero(registradores[reg]):
-                linha_atual = int(instrucao[3])
-            else:
-                linha_atual = int(instrucao[4])
+class MaquinaNorma:
     
-    return registradores
+    def __init__(self):
+        self.registradores = {
+            "A": 0,
+            "B": 0,
+            "C": 0,
+            "D": 0,
+            "E": 0,
+            "F": 0,
+            "G": 0,
+            "H": 0
+        }
+        self.macros = []
+        # Carregando as macros dos arquivos
+        for i in range(1, 12):
+            
+            with open(f"macros/macro{i}.txt", "r") as arq:
+                print(f"Carregando macro {i}...")
+                macrotemp = []
+                for line in arq:
+                    print(f"Processando linha: {line.strip()}")
+                    macrotemp.append(line.split())
+                print(f"Macro {i} carregada: {macrotemp}")
+                self.macros.append(macrotemp)
+            
+    
+    def _add(self, reg):
+        self.registradores[reg] += 1
+    
+    def _sub(self, reg):
+        if self.registradores[reg] > 0:
+            self.registradores[reg] -= 1
+    
+    def _zero(self, reg):
+        return self.registradores[reg] == 0
+    
+    def realizar_operacao(self, macro, a, b=0):
+        for reg in self.registradores:
+            self.registradores[reg] = 0
+        self.registradores["A"] = a
+        self.registradores["B"] = b
 
-def limpar_tela():
-    os.system('cls' if os.name == 'nt' else 'clear')
+        linha_atual = 1
+        print(f"({self.registradores['A']}, {self.registradores['B']}, {self.registradores['C']}, {self.registradores['D']}), M) -> Entrada de DaDOS")
+        while linha_atual != 0:
+            instrucao = macro[linha_atual - 1]
+            reg = instrucao[2]
+            linha_anterior = linha_atual
+            intrucao_str = ""
 
-def menu(macros):
-    # Dicionário organizando as opções de macros: nome, descrição, qtd_parametros
+            if instrucao[1] == "ADD":
+                self._add(reg)
+                linha_atual = int(instrucao[3])
+                intrucao_str = f"FACA ADD ({reg}) E VA_PARA {linha_atual}"
+            elif instrucao[1] == "SUB":
+                self._sub(reg)
+                linha_atual = int(instrucao[3])
+                intrucao_str = f"FACA SUB ({reg}) E VA_PARA {linha_atual}"
+            elif instrucao[1] == "ZER":
+                if self._zero(reg):
+                    linha_atual = int(instrucao[3])
+                else:
+                    linha_atual = int(instrucao[4])
+                intrucao_str = f"SE ZERO ({reg}) ENTAO VA_PARA {instrucao[3]} SENAO VA_PARA {instrucao[4]}"
+            print(f"({self.registradores['A']}, {self.registradores['B']}, {self.registradores['C']}, {self.registradores['D']}), {linha_anterior}) -> {intrucao_str})")
+            
+        
+        return self.registradores
+
+
+def menu():
+    maq = MaquinaNorma()
+    
+    # Dicionário organizando as opções de macros: nome, (descrição, qtd_parametros)
     operacoes = {
         "1":  ("SOMA", "A := A + B", 2),
         "2":  ("MULTIPLICAÇÃO", "A := A * B", 2),
@@ -59,7 +91,7 @@ def menu(macros):
     }
 
     while True:
-        limpar_tela()
+        os.system('cls' if os.name == 'nt' else 'clear')
         # Imprimindo Menu Formatado
         print("╔══════════════════════════════════════════════════════╗")
         print("║                    MÁQUINA NORMA                     ║")
@@ -105,11 +137,11 @@ def menu(macros):
             continue
             
         # Realizando Macro
-        regs = realizar_operacao(macros[int(op) - 1], a, b)
+        regs = maq.realizar_operacao(maq.macros[int(op) - 1], a, b)
         
         # Resultado dos registradores
         print("\n" + "═" * 56)
-        print(" " * 22 + "RESULTADOS")
+        print(" " * 10 + "RESULTADOS DE {desc_op} com A={a}, B={b}".format(desc_op=desc_op, a=a, b=b))
         print("═" * 56)
         print(f"  [A] = {str(regs['A']).ljust(8)} [B] = {str(regs['B']).ljust(8)} [C] = {str(regs['C']).ljust(8)} [D] = {str(regs['D']).ljust(8)}")
         print(f"  [E] = {str(regs['E']).ljust(8)} [F] = {str(regs['F']).ljust(8)} [G] = {str(regs['G']).ljust(8)} [H] = {str(regs['H']).ljust(8)}")
@@ -117,29 +149,7 @@ def menu(macros):
 
         input("\nPressione Enter para continuar...")
 
-def run():
-    macros = []
-    # Carregando as macros dos arquivos
-    for i in range(1, 12):
-        try:
-            with open(f"macros/macro{i}.txt", "r") as arq:
-                print(f"Carregando macro {i}...")
-                macrotemp = []
-                for line in arq:
-                    print(f"Processando linha: {line.strip()}")
-                    # AO INVÉS DE ADICIONAR A LINHA COMO UMA ARRAY
-                    # FAZER ELA COMO DICIONARIO
-                    # {"linha": 1, "instrucao": "ADD", "registrador": "A", "proximo": 2}
-                    # {"linha": 2, "instrucao": "ZER", "registrador": "B", "proximo": 4, "proximo_falso": 3}
-                    # FAZER CLASSE ?
-                    macrotemp.append(line.split())
-                print(f"Macro {i} carregada: {macrotemp}")
-                macros.append(macrotemp)
-        except FileNotFoundError:
-            print(f"Arquivo macro{i}.txt não encontrado.")
-            continue
-    menu(macros)
-        
+
 
 if __name__ == "__main__":
-    run()
+    menu()
